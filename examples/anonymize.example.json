@@ -1,0 +1,15 @@
+{
+  "secretEnv": "ANON_SECRET",
+  "locale": "en",
+  "tables": {
+    "customers": {
+      "columns": {
+        "full_name": "name",
+        "email": { "strategy": "email", "domain": "example.com" },
+        "mobile": { "strategy": "phone", "format": "preserve", "keepPrefix": 2 },
+        "notes": null,
+        "vip": "keep"
+      }
+    }
+  }
+}

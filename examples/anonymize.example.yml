@@ -1,0 +1,46 @@
+# mysql-dump-anonymizer config: copy to anonymize.yml and adjust.
+#
+# Every table you list is matched by name (case-insensitive, * wildcards,
+# "db.table" to pin a database). Columns that are not listed are copied
+# byte for byte. NULL values always stay NULL.
+
+# Environment variable holding the HMAC secret (needed by "hash", and makes
+# every fake value repeatable across runs). Generate one with:
+#   openssl rand -hex 32
+secretEnv: ANON_SECRET
+
+# Default locale for name/email fakes: en or pk
+locale: pk
+
+tables:
+  users:
+    columns:
+      name: name
+      email: email                       # firstname.lastname.<tag>@example.com
+      phone: { strategy: phone, format: pk }
+      cnic: { strategy: cnic, keepGender: true }
+      password: { strategy: fixed, value: "$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi" }  # "password"
+      remember_token: null
+      date_of_birth: { strategy: fixed, value: "1990-01-01" }
+      address: { strategy: mask, keepStart: 3, keepEnd: 0 }
+
+  orders:
+    columns:
+      customer_name: name
+      customer_email: email              # same input -> same fake as users.email
+      shipping_phone: { strategy: phone, format: pk-intl }
+      shipping_address: mask
+      ip_address: { strategy: hash, length: 12 }
+
+  # Wildcards cover prefixed or sharded tables
+  "audit_log_*":
+    columns:
+      ip: null
+      user_agent: { strategy: fixed, value: "anonymised" }
+
+  # Dumps made with --no-create-info have no CREATE TABLE to read column
+  # names from: give the order of the columns in the INSERTs yourself.
+  newsletter_subscribers:
+    columnOrder: [id, email, created_at]
+    columns:
+      email: { strategy: email, style: hash }

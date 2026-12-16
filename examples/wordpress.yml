@@ -1,0 +1,19 @@
+# WordPress core tables (any table prefix, also multisite wp_2_users etc.)
+secretEnv: ANON_SECRET
+tables:
+  "*users":
+    columns:
+      user_login: { strategy: hash, length: 12, prefix: "user_" }
+      user_pass: { strategy: fixed, value: "$P$BZlPX7NIx8MYpXokBW2AGsN7i.aUOt0" }
+      user_nicename: { strategy: hash, length: 12, prefix: "user-" }
+      user_email: email
+      user_url: { strategy: fixed, value: "" }
+      user_activation_key: { strategy: fixed, value: "" }
+      display_name: name
+  "*comments":
+    columns:
+      comment_author: name
+      comment_author_email: email
+      comment_author_url: { strategy: fixed, value: "" }
+      comment_author_IP: null
+      comment_agent: { strategy: fixed, value: "" }

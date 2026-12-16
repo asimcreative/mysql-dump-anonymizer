@@ -1,0 +1,27 @@
+# Typical Laravel application tables
+secretEnv: ANON_SECRET
+tables:
+  users:
+    columns:
+      name: name
+      email: email
+      password: { strategy: fixed, value: "$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi" }
+      remember_token: null
+      two_factor_secret: null
+      two_factor_recovery_codes: null
+  password_reset_tokens:
+    columns:
+      email: email
+      token: { strategy: hash, length: 64 }
+  sessions:
+    columns:
+      ip_address: null
+      user_agent: null
+      payload: { strategy: fixed, value: "" }
+  personal_access_tokens:
+    columns:
+      token: { strategy: hash, length: 64 }
+  failed_jobs:
+    columns:
+      payload: { strategy: fixed, value: "{}" }
+      exception: { strategy: fixed, value: "" }
