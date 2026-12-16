@@ -335,7 +335,7 @@ touched: dump to SQL instead.
 - **The secret is the key to the mapping.** With it, anyone holding a list
   of candidate emails or phone numbers can recompute their fakes and
   re-identify rows. Keep it out of the repository and away from the people
-  who get the anonymised dump; generate it with `openssl rand -hex 32`.
+  who get the anonymised dump; create one with `openssl rand -hex 32`.
   It is never printed, logged or written to the output.
 - **Without a secret**, a random per-run key is used: fakes are consistent
   inside the run and unlinkable afterwards. The `hash` strategy refuses to
