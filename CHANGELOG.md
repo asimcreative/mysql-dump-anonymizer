@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-12-16
+
+### Added
+
+- Streaming rewriter for mysqldump, phpMyAdmin and Adminer SQL dumps, plain
+  or gzip (detected from the data), from a file or stdin.
+- Byte-exact copy of everything that is not a configured value: schema,
+  comments, untouched tables and columns, invalid UTF-8 and binary data.
+- Parser for extended and multi-line INSERT/REPLACE statements with column
+  lists, quoted strings with all mysqldump escapes, doubled quotes,
+  `_charset` introducers, hex literals, NULL and numbers.
+- Column mapping from INSERT column lists, preceding CREATE TABLE
+  statements (skipping computed columns) or a `columnOrder` setting.
+- Strategies: `keep`, `null`, `fixed`, `mask`, `hash` (HMAC-SHA256),
+  `name`, `first_name`, `last_name`, `email`, `phone` (preserve, `pk`,
+  `pk-intl`) and `cnic`, with `en` and `pk` name lists.
+- Deterministic fakes keyed by a secret for referential consistency.
+- YAML (subset) or JSON config with table wildcards and `db.table` names.
+- CLI with gzip output, atomic `0600` writes, `--check`, `--strict`,
+  `--json-summary`, `--secret-env`, `--secret-file`, and exit code `3` when
+  configured data may not have been anonymised.
+- Example configs for a generic shop, Laravel and WordPress.
