@@ -217,3 +217,24 @@ test('a very long extended INSERT streams in small chunks', () => {
   assert.equal(new Set(rows.map((r) => r[1])).size, n, 'all fake emails are distinct');
   assert.equal(rows[n - 1][2], `'note ${n} with \\'quote\\', comma, (paren) and ;semicolon'`);
 });
+
+test('huge single values and raw binary survive any chunking', () => {
+  const big = 'x'.repeat(3 * 1024 * 1024);
+  const binary = Buffer.alloc(256);
+  for (let i = 0; i < 256; i++) binary[i] = i;
+  // escape the bytes mysqldump escapes, keep the rest raw
+  const esc = binary.toString('latin1').replace(/[\\'"\x00\n\r\x1a]/g, (c) => ({ '\\': '\\\\', "'": "\\'", '"': '\\"', '\x00': '\\0', '\n': '\\n', '\r': '\\r', '\x1a': '\\Z' }[c]));
+  const sql =
+    'CREATE TABLE `blobs` (\n  `id` int,\n  `secret` longtext,\n  `data` longblob,\n  `email` varchar(99)\n);\n' +
+    `INSERT INTO \`blobs\` VALUES (1,'${big}',_binary '${esc}','a@b.c'),(2,'short',_binary '${esc}','d@e.f');\n`;
+  const input = Buffer.from(sql, 'latin1');
+  const cfg = config({ tables: { blobs: { columns: { secret: { strategy: 'hash', length: 8 }, email: 'email' } } } });
+  const whole = run(input, cfg).output;
+  const rows = rowsOf(whole, 'blobs');
+  assert.match(rows[0][1], /^'[0-9a-f]{8}'$/, 'a 3 MB value was replaced by its hash');
+  assert.equal(rows[0][2], `_binary '${esc}'`, 'all 256 byte values copied exactly');
+  assert.ok(whole.length < input.length - 3 * 1024 * 1024 + 1000);
+  for (const size of [997, 65536, 1 << 20]) {
+    assert.equal(sha(processInChunks(DumpProcessor, input, cfg, keyring, size).output), sha(whole), `chunk ${size}`);
+  }
+});

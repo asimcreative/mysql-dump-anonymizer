@@ -4,6 +4,7 @@ tables:
   "*users":
     columns:
       user_login: { strategy: hash, length: 12, prefix: "user_" }
+      # placeholder phpass hash: reset passwords after importing the dump
       user_pass: { strategy: fixed, value: "$P$BZlPX7NIx8MYpXokBW2AGsN7i.aUOt0" }
       user_nicename: { strategy: hash, length: 12, prefix: "user-" }
       user_email: email
