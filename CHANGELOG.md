@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-16
+
+### Changed
+
+- README: new Limitations section. The tool pseudonymises the columns you
+  configure (it is not anonymisation in the GDPR sense), unconfigured
+  columns pass through unchanged, and personal data inside free text or
+  JSON is not found.
+- Node.js 20 or newer is required (`engines`); Node 18 is end of life.
+- README: the static "tests" badge is replaced by a plain note on how to run
+  the tests.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added
