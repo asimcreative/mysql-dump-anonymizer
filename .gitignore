@@ -1,0 +1,21 @@
+# Real dumps contain personal data. Never commit them: only the synthetic
+# fixtures under test/fixtures/ belong in this repository.
+*.sql
+*.sql.gz
+*.gz
+!test/fixtures/*.sql
+
+# Real configs may sit next to secrets; examples/ holds the shareable ones.
+anonymize.yml
+anonymize.yaml
+anonymize.json
+*.secret
+.env
+
+# Tooling
+node_modules/
+coverage/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.gz binary
+# SQL fixtures are compared byte for byte
+test/fixtures/*.sql -text

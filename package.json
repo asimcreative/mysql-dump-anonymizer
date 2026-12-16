@@ -1,0 +1,54 @@
+{
+  "name": "mysql-dump-anonymizer",
+  "version": "1.0.0",
+  "description": "Streaming, zero-dependency CLI that anonymises personal data in mysqldump files (plain or .gz): fake names, emails, Pakistani phones and CNICs, HMAC hashes, masks and fixed values per table/column, everything else byte for byte.",
+  "type": "module",
+  "bin": {
+    "mysql-dump-anonymizer": "bin/mysql-dump-anonymizer.js"
+  },
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "examples/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node bin/mysql-dump-anonymizer.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mysql",
+    "mariadb",
+    "mysqldump",
+    "anonymize",
+    "anonymizer",
+    "data-masking",
+    "gdpr",
+    "pii",
+    "database",
+    "staging",
+    "devops",
+    "cnic",
+    "pakistan",
+    "cli"
+  ],
+  "author": "Muhammad Asim Saleem (https://www.asimsaleem.dev)",
+  "license": "MIT",
+  "homepage": "https://github.com/asimcreative/mysql-dump-anonymizer#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/asimcreative/mysql-dump-anonymizer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/asimcreative/mysql-dump-anonymizer/issues"
+  }
+}
