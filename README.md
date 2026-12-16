@@ -5,10 +5,9 @@ customers: a streaming, zero-dependency CLI that rewrites personal data in
 a mysqldump file and leaves every other byte exactly as it was.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-![Node 18+](https://img.shields.io/badge/node-%3E%3D18-339933?logo=node.js&logoColor=white)
+![Node 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
 ![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![MySQL | MariaDB](https://img.shields.io/badge/MySQL%20%7C%20MariaDB-mysqldump-00758F?logo=mysql&logoColor=white)
-![Tests: node --test](https://img.shields.io/badge/tests-node%20--test-brightgreen)
 
 - **Streams** plain or `.gz` dumps of any size in constant memory, also from
   a pipe (`mysqldump ... | mysql-dump-anonymizer ...`). One INSERT line of
@@ -34,7 +33,11 @@ a mysqldump file and leaves every other byte exactly as it was.**
 - **YAML or JSON config**, table wildcards (`wp_*users`) and
   database-qualified names (`shop.users`).
 
-Requires Node.js 18 or newer, nothing else.
+Requires Node.js 20 or newer, nothing else. Run the tests with `npm test`.
+
+Read [Limitations](#limitations) before you hand a dump to anyone: this is
+pseudonymisation of the columns you configure, not a guarantee that the dump
+holds no personal data.
 
 ---
 
@@ -49,6 +52,7 @@ Requires Node.js 18 or newer, nothing else.
 - [Recipes](#recipes)
 - [Exit codes](#exit-codes)
 - [How it works](#how-it-works)
+- [Limitations](#limitations)
 - [Security notes](#security-notes)
 - [Troubleshooting](#troubleshooting)
 - [Development](#development)
@@ -329,6 +333,32 @@ Not supported (left unchanged and reported): `INSERT ... SET` and
 `INSERT ... SELECT`. Dumps written with `NO_BACKSLASH_ESCAPES` active are
 not supported. Data inside `LOAD DATA` files (`mysqldump --tab`) is not
 touched: dump to SQL instead.
+
+## Limitations
+
+- **Pseudonymisation, not anonymisation.** Configured values are replaced by
+  fakes derived from the original with your secret (HMAC). Anyone who has
+  the secret and a list of candidate values can recompute the fakes and
+  re-identify rows, and the same person keeps the same fake across tables
+  and runs. In data protection terms (for example GDPR) that is
+  pseudonymised data, which is still personal data. Without a secret the
+  per-run key is thrown away, which makes the mapping much harder to
+  reverse, but the other limits below still apply.
+- **Unconfigured columns pass through unchanged.** Only the tables and
+  columns in your config are rewritten. A new column, a new table, or a
+  table you forgot is copied as is. Use `--inspect` / `--init` to list what
+  is in the dump, and review the config whenever the schema changes.
+- **Free text and JSON are not scanned.** A configured column is replaced
+  as a whole, but personal data inside unconfigured free-text or JSON
+  columns (`notes`, `meta`, `wp_options`, `wp_postmeta`, `payload`, log and
+  session tables, serialized PHP) is not found or rewritten. Use `null` or
+  `fixed` for those columns, or leave the table out of the dump.
+- **Combinations can still identify people.** Untouched columns such as
+  birth date, postcode, city, gender or timestamps can single out a person
+  together, even when names and emails are fake.
+- **Only SQL dumps.** Binary logs, `--tab` data files and backups in other
+  formats are not handled; see [How it works](#how-it-works) for the
+  supported INSERT forms.
 
 ## Security notes
 
