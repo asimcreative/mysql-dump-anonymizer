@@ -68,8 +68,10 @@ npm install -g .
 ## Quick start
 
 ```bash
-# 1. Describe what to anonymise
-cp examples/anonymize.example.yml anonymize.yml   # then edit tables/columns
+# 1. See what is in the dump and get a starter config
+mysql-dump-anonymizer --inspect shop.sql.gz
+mysql-dump-anonymizer --init shop.sql.gz > anonymize.yml   # then review and edit
+#    (or start from examples/anonymize.example.yml)
 
 # 2. A secret makes fake values repeatable and is required for "hash"
 export ANON_SECRET="$(openssl rand -hex 32)"      # keep it somewhere safe
@@ -83,7 +85,29 @@ mysqldump --single-transaction shop | mysql-dump-anonymizer -c anonymize.yml -o 
 
 ## Sample output
 
-With `test/fixtures/shop.yml` on the synthetic `test/fixtures/shop.sql`:
+`--inspect` lists every table with its row count and flags columns whose
+**names** look personal (it does not read the values):
+
+```console
+$ mysql-dump-anonymizer --inspect test/fixtures/shop.sql
+users (6 rows)
+  id
+  name    <- looks personal, suggest: name
+  email    <- looks personal, suggest: email
+  phone    <- looks personal, suggest: phone
+  cnic    <- looks personal, suggest: cnic
+  password    <- looks personal, suggest: { strategy: fixed, value: "CHANGE-ME" }
+  bio
+  balance
+  created_at
+orders (3 rows)
+  ...
+```
+
+`--init` prints the same suggestions as a YAML config to start from. Note
+that it missed `users.bio`: free-text columns need a human decision.
+
+Anonymising with `test/fixtures/shop.yml`:
 
 ```console
 $ mysql-dump-anonymizer -c test/fixtures/shop.yml -o anon.sql test/fixtures/shop.sql
@@ -209,6 +233,8 @@ mysql-dump-anonymizer -c <config> [-o <output>] [input | -]
 | `--check` | Dry run: parse and anonymise everything, write nothing, report the counts and warnings. |
 | `--strict` | Exit `3` on any warning, including configured tables that never appear. |
 | `--json-summary` | Summary as JSON on stderr. |
+| `--inspect` | No config needed: list tables, row counts and columns whose names look personal. |
+| `--init` | No config needed: print a starter YAML config with suggested strategies. |
 | `-q, --quiet` | No summary (warnings that may leave data un-anonymised are still printed). |
 | `-h, --help`, `-v, --version` | |
 

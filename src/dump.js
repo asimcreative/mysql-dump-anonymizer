@@ -317,7 +317,8 @@ export class DumpProcessor {
     this.mode = 'head';
     this.head = '';
     this.db = null;
-    this.schemas = new Map();
+    this.schemas = new Map(); // tableKey -> columns
+    this.schemaNames = new Map(); // tableKey -> table name as written in the dump
     this.collector = null;
     this.insert = null;
     this.out = [];
@@ -497,6 +498,7 @@ export class DumpProcessor {
   finishCreate() {
     const c = this.collector;
     this.schemas.set(tableKey(c.db, c.table), c.columns());
+    this.schemaNames.set(tableKey(c.db, c.table), display(c.db, c.table));
     this.collector = null;
   }
 

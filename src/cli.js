@@ -6,6 +6,7 @@ import { loadConfig, ConfigError } from './config.js';
 import { Keyring, needsSecret } from './strategies.js';
 import { anonymizeFile } from './io.js';
 import { DumpError } from './dump.js';
+import { inspectDump, inspectReport, starterConfig } from './inspect.js';
 
 export const VERSION = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 export const EXIT = { OK: 0, ERROR: 1, USAGE: 2, WARNINGS: 3 };
@@ -16,6 +17,8 @@ Anonymise personal data in a mysqldump file, streaming, keeping everything else 
 Usage:
   mysql-dump-anonymizer -c anonymize.yml -o anon.sql.gz dump.sql.gz
   mysqldump shop | mysql-dump-anonymizer -c anonymize.yml > anon.sql
+  mysql-dump-anonymizer --inspect dump.sql.gz
+  mysql-dump-anonymizer --init dump.sql.gz > anonymize.yml
 
 Options:
   -c, --config <file>       YAML or JSON config (required)
@@ -28,6 +31,8 @@ Options:
       --check               process everything but write nothing (dry run)
       --strict              exit 3 on any warning, not only unsafe ones
       --json-summary        print the summary as JSON on stderr
+      --inspect             list tables, row counts and columns that look personal
+      --init                print a starter YAML config for this dump
   -q, --quiet               no summary on stderr (warnings are still printed)
   -h, --help                show this help
   -v, --version             show the version
@@ -46,6 +51,8 @@ const OPTIONS = {
   check: { type: 'boolean' },
   strict: { type: 'boolean' },
   'json-summary': { type: 'boolean' },
+  inspect: { type: 'boolean' },
+  init: { type: 'boolean' },
   quiet: { type: 'boolean', short: 'q' },
   help: { type: 'boolean', short: 'h' },
   version: { type: 'boolean', short: 'v' },
@@ -63,6 +70,12 @@ export function parseCli(argv) {
   const v = parsed.values;
   if (v.help) return { help: true };
   if (v.version) return { version: true };
+  if (v.inspect || v.init) {
+    if (parsed.positionals.length > 1) throw new UsageError('give one input file (or - for stdin)');
+    const input = parsed.positionals[0] || '-';
+    if (input === '-' && process.stdin.isTTY) throw new UsageError('no input file given (use - to read stdin)');
+    return { inspect: Boolean(v.inspect), init: Boolean(v.init), input };
+  }
   if (!v.config) throw new UsageError('--config is required');
   if (parsed.positionals.length > 1) throw new UsageError('give one input file (or - for stdin)');
   if (v.check && v.output) throw new UsageError('--check writes nothing, do not combine it with --output');
@@ -116,6 +129,20 @@ function formatBytes(n) {
   return i === 0 ? `${v} B` : `${v.toFixed(1)} ${u[i]}`;
 }
 
+async function runInspect(opts, io, err) {
+  let tables;
+  try {
+    tables = await inspectDump(opts.input);
+  } catch (e) {
+    err(e.code === 'ENOENT' ? `cannot open ${e.path}` : e.message);
+    return EXIT.ERROR;
+  }
+  if (opts.inspect) io.stdout.write(inspectReport(tables));
+  if (opts.inspect && opts.init) io.stdout.write('\n');
+  if (opts.init) io.stdout.write(starterConfig(tables));
+  return EXIT.OK;
+}
+
 export async function main(argv, io = { stdout: process.stdout, stderr: process.stderr, env: process.env }) {
   const err = (m) => io.stderr.write(`mysql-dump-anonymizer: ${m}\n`);
   let opts;
@@ -132,6 +159,7 @@ export async function main(argv, io = { stdout: process.stdout, stderr: process.
       io.stdout.write(`${VERSION}\n`);
       return EXIT.OK;
     }
+    if (opts.inspect || opts.init) return await runInspect(opts, io, err);
     config = loadConfig(opts.config);
     const { secret, source } = readSecret(opts, config, io.env || process.env);
     const specs = config.tables.flatMap((t) => [...t.columns.values()].map((c) => c.spec));

@@ -22,6 +22,7 @@ All notable changes to this project are documented here. The format follows
   `pk-intl`) and `cnic`, with `en` and `pk` name lists.
 - Deterministic fakes keyed by a secret for referential consistency.
 - YAML (subset) or JSON config with table wildcards and `db.table` names.
+- `--inspect` and `--init` to list tables and suggest a starter config.
 - CLI with gzip output, atomic `0600` writes, `--check`, `--strict`,
   `--json-summary`, `--secret-env`, `--secret-file`, and exit code `3` when
   configured data may not have been anonymised.

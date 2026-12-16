@@ -160,3 +160,13 @@ test('runtime errors exit 1 and leave no partial output', () => {
   assert.equal(corrupt.status, 1);
   assert.deepEqual(fs.readdirSync(dir).filter((f) => f.includes('out.sql')), []);
 });
+
+test('--inspect and --init need no config', () => {
+  const ins = run(['--inspect', SHOP]);
+  assert.equal(ins.status, 0, ins.stderr.toString());
+  assert.match(ins.stdout.toString(), /^users \(6 rows\)/);
+  const init = run(['--init', '-'], { input: zlib.gzipSync(fs.readFileSync(SHOP)) });
+  assert.equal(init.status, 0);
+  assert.match(init.stdout.toString(), /^# Starter config/);
+  assert.match(init.stdout.toString(), /customer_email: email/);
+});
