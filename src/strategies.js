@@ -60,11 +60,18 @@ function pick(list, digest, offset) {
   return list[digest.readUInt32BE(offset) % list.length];
 }
 
-function fakeName(keyring, bytes, locale) {
-  const d = keyring.digest('name', bytes);
+function namesFrom(d, locale) {
   const names = NAMES[locale];
   return { first: pick(names.first, d, 0), last: pick(names.last, d, 4) };
 }
+
+function fakeName(keyring, bytes, locale) {
+  return namesFrom(keyring.digest('name', bytes), locale);
+}
+
+// Results are cached per column: real dumps repeat values (the same email
+// in many orders) and the HMAC is the expensive part.
+const CACHE_MAX = 50000;
 
 function maskText(text, { keepStart = 1, keepEnd = 1, char = '*' }) {
   const chars = Array.from(text);
@@ -199,10 +206,11 @@ export function makeTransformer(spec, keyring) {
     email: (bytes) => {
       // Normalise so "Ali@X.com " and "ali@x.com" map to the same address.
       const norm = utf8ToBytes(bytesToUtf8(bytes).trim().toLowerCase());
-      const tag = keyring.digest('email', norm).toString('hex');
-      if (s.style === 'hash') return asBytes(`user.${tag.slice(0, 16)}@${s.domain}`);
-      const n = fakeName(keyring, norm, s.locale);
-      return asBytes(`${n.first}.${n.last}.${tag.slice(0, 10)}@${s.domain}`.toLowerCase());
+      // One HMAC: bytes 0-7 pick the name, bytes 8+ make the unique tag.
+      const d = keyring.digest('email', norm);
+      if (s.style === 'hash') return asBytes(`user.${d.subarray(8, 16).toString('hex')}@${s.domain}`);
+      const n = namesFrom(d, s.locale);
+      return asBytes(`${n.first}.${n.last}.${d.subarray(8, 13).toString('hex')}@${s.domain}`.toLowerCase());
     },
     phone: (bytes) => {
       const digits = bytes.replace(/\D/g, '');
@@ -242,6 +250,7 @@ export function makeTransformer(spec, keyring) {
   }[s.strategy];
 
   const replacesAnything = s.strategy === 'null' || s.strategy === 'fixed';
+  const cache = new Map();
 
   return function transform(value) {
     if (value.kind === 'null') return null;
@@ -252,6 +261,12 @@ export function makeTransformer(spec, keyring) {
     else if (value.kind === 'number') bytes = value.raw.trim();
     else return null; // expressions and bit literals: nothing sensible to fake
     if (bytes.length === 0) return null; // empty stays empty, there is nothing to hide
-    return renderValue(value, fn(bytes));
+    let out = cache.get(bytes);
+    if (out === undefined) {
+      out = fn(bytes);
+      if (cache.size >= CACHE_MAX) cache.clear();
+      cache.set(bytes, out);
+    }
+    return renderValue(value, out);
   };
 }
