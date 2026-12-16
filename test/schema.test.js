@@ -19,19 +19,19 @@ test('splitTopLevel ignores commas in parens and quotes', () => {
   );
 });
 
-test('parseColumnDef recognises columns, keys and generated columns', () => {
-  assert.deepEqual(parseColumnDef('`id` int unsigned NOT NULL AUTO_INCREMENT'), { name: 'id', generated: false });
-  assert.deepEqual(parseColumnDef('name varchar(100)'), { name: 'name', generated: false });
+test('parseColumnDef recognises columns, keys and computed columns', () => {
+  assert.deepEqual(parseColumnDef('`id` int unsigned NOT NULL AUTO_INCREMENT'), { name: 'id', computed: false });
+  assert.deepEqual(parseColumnDef('name varchar(100)'), { name: 'name', computed: false });
   assert.equal(parseColumnDef('PRIMARY KEY (`id`)'), null);
   assert.equal(parseColumnDef('UNIQUE KEY `email` (`email`)'), null);
   assert.equal(parseColumnDef('CONSTRAINT `fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)'), null);
   assert.equal(parseColumnDef('KEY `idx` (`a`)'), null);
   assert.deepEqual(
-    parseColumnDef("`full_name` varchar(201) GENERATED ALWAYS AS (concat(`first`,_utf8mb4' ',`last`)) VIRTUAL"),
-    { name: 'full_name', generated: true },
+    parseColumnDef("`full_name` varchar(201) AS (concat(`first`,_utf8mb4' ',`last`)) VIRTUAL"),
+    { name: 'full_name', computed: true },
   );
-  assert.deepEqual(parseColumnDef('`total` decimal(10,2) AS (`qty` * `price`) STORED'), { name: 'total', generated: true });
-  assert.deepEqual(parseColumnDef("`note` varchar(20) DEFAULT 'AS (x)'"), { name: 'note', generated: false });
+  assert.deepEqual(parseColumnDef('`total` decimal(10,2) AS (`qty` * `price`) STORED'), { name: 'total', computed: true });
+  assert.deepEqual(parseColumnDef("`note` varchar(20) DEFAULT 'AS (x)'"), { name: 'note', computed: false });
 });
 
 test('CreateTableCollector works line by line and stops at the closing paren', () => {

@@ -52,7 +52,7 @@ export function splitTopLevel(text) {
 const NOT_COLUMNS = /^(?:PRIMARY|KEY|UNIQUE|INDEX|CONSTRAINT|FOREIGN|FULLTEXT|SPATIAL|CHECK|PERIOD)\b/i;
 
 /**
- * Parses one column definition. Returns { name, generated } or null for
+ * Parses one column definition. Returns { name, computed } or null for
  * keys, indexes and constraints.
  */
 export function parseColumnDef(def) {
@@ -61,8 +61,9 @@ export function parseColumnDef(def) {
   const m = /^(`(?:[^`]|``)+`|"(?:[^"]|"")+"|[A-Za-z_$][A-Za-z0-9_$]*)\s+([\s\S]*)$/.exec(d);
   if (!m) return null;
   const rest = m[2];
-  const generated = /\bGENERATED\s+ALWAYS\s+AS\b/i.test(rest) || /^\S+(?:\([^)]*\))?\s+AS\s*\(/i.test(rest);
-  return { name: unquoteIdent(m[1]), generated };
+  // Computed (virtual or stored) columns: "... ALWAYS AS (expr)" or "type AS (expr)".
+  const computed = /\bALWAYS\s+AS\s*\(/i.test(rest) || /^\S+(?:\([^)]*\))?\s+AS\s*\(/i.test(rest);
+  return { name: unquoteIdent(m[1]), computed };
 }
 
 /** Column definitions of a CREATE TABLE body (the text between the outer parentheses). */

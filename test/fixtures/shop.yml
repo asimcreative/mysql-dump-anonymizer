@@ -1,0 +1,18 @@
+# Config used by the tests against shop.sql
+secretEnv: ANON_TEST_SECRET
+locale: pk
+tables:
+  users:
+    columns:
+      name: name
+      email: email
+      phone: { strategy: phone, format: pk }
+      cnic: { strategy: cnic, keepGender: true }
+      password: { strategy: fixed, value: "$2y$10$anonymisedanonymisedanonymisedanonymisedanonymi" }
+      bio: mask
+  orders:
+    columns:
+      customer_email: email
+      shipping_phone: { strategy: phone, format: preserve }
+      ip: null
+      notes: { strategy: hash, length: 12 }
