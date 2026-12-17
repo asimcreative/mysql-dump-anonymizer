@@ -4,6 +4,7 @@
 customers: a streaming, zero-dependency CLI that rewrites personal data in
 a mysqldump file and leaves every other byte exactly as it was.**
 
+[![CI](https://github.com/asimcreative/mysql-dump-anonymizer/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/mysql-dump-anonymizer/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Node 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
 ![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
@@ -33,7 +34,7 @@ a mysqldump file and leaves every other byte exactly as it was.**
 - **YAML or JSON config**, table wildcards (`wp_*users`) and
   database-qualified names (`shop.users`).
 
-Requires Node.js 20 or newer, nothing else. Run the tests with `npm test`.
+Requires Node.js 20 or newer, nothing else.
 
 Read [Limitations](#limitations) before you hand a dump to anyone: this is
 pseudonymisation of the columns you configure, not a guarantee that the dump
@@ -423,6 +424,22 @@ escape sequence, chunk boundaries at every size from 1 byte up, a 5 MB
 extended INSERT, a 3 MB single value, all 256 byte values in a blob, gzip
 input/output, phpMyAdmin multi-line exports with CRLF, and the CLI exit
 codes.
+
+`test/mysql.integration.test.js` runs against a real server and is skipped
+unless `ANON_IT_HOST` is set. It seeds a database with awkward values,
+dumps it with the real `mysqldump` (default options, and `--hex-blob
+--complete-insert` with small statements through gzip files), anonymises
+the dump, restores it into a second database and compares the two with SQL:
+row counts, no original personal data left, untouched columns and tables
+unchanged, NULLs kept and the same email mapped to the same fake address
+across tables.
+
+```bash
+ANON_IT_HOST=127.0.0.1 ANON_IT_USER=root ANON_IT_PASSWORD=... node --test test/mysql.integration.test.js
+```
+
+CI runs `npm test` on Node 20, 22 and 24, and the integration test against
+MySQL 8.0, MySQL 8.4 and MariaDB 11.4 service containers.
 
 ## License
 
