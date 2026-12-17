@@ -1,11 +1,16 @@
-# mysql-dump-anonymizer
+# MySQL Dump Anonymizer: anonymise personal data in mysqldump files for staging
 
-**Give developers a realistic database without handing them your customers: a streaming, zero-dependency CLI that rewrites personal data in a mysqldump file and leaves every other byte exactly as it was.**
+MySQL Dump Anonymizer is a free, open-source command-line tool for developers and DevOps teams that replaces personal data (names, emails, phone numbers, Pakistani CNICs, passwords) in a MySQL or MariaDB dump with consistent fake values and leaves every other byte exactly as it was. Built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
 
-[![CI](https://github.com/asimcreative/mysql-dump-anonymizer/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/mysql-dump-anonymizer/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-![Node 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
-![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
-![MySQL | MariaDB](https://img.shields.io/badge/MySQL%20%7C%20MariaDB-mysqldump-00758F?logo=mysql&logoColor=white)
+```bash
+git clone https://github.com/asimcreative/mysql-dump-anonymizer.git && cd mysql-dump-anonymizer && npm install -g .
+```
+
+[![CI](https://github.com/asimcreative/mysql-dump-anonymizer/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/mysql-dump-anonymizer/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ![Node 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white) ![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen) ![MySQL | MariaDB](https://img.shields.io/badge/MySQL%20%7C%20MariaDB-mysqldump-00758F?logo=mysql&logoColor=white)
+
+## Features
+
+Give developers a realistic database without handing them your customers: a streaming, zero-dependency CLI that rewrites personal data in a mysqldump file and leaves everything else untouched.
 
 - **Streams** plain or `.gz` dumps of any size in constant memory, also from a pipe (`mysqldump ... | mysql-dump-anonymizer ...`). One INSERT line of hundreds of megabytes is fine.
 - **Real SQL parsing** of extended (multi-row) INSERTs: quoted strings with every mysqldump escape (`\'`, `''`, `\\`, `\n`, `\0`, `\Z`...), `NULL` versus `'NULL'`, numbers, `_binary '...'`, `0x...` hex, and values that contain `),(`, `;` or `VALUES (`.
@@ -23,6 +28,7 @@ Read [Limitations](#limitations) before you hand a dump to anyone: this is pseud
 
 ## Contents
 
+- [Features](#features)
 - [Install](#install)
 - [Quick start](#quick-start)
 - [Sample output](#sample-output)
@@ -35,6 +41,7 @@ Read [Limitations](#limitations) before you hand a dump to anyone: this is pseud
 - [Limitations](#limitations)
 - [Security notes](#security-notes)
 - [Troubleshooting](#troubleshooting)
+- [FAQ](#faq)
 - [Development](#development)
 - [License](#license)
 
@@ -84,19 +91,30 @@ users (6 rows)
   balance
   created_at
 orders (3 rows)
-  ...
+  id
+  user_id
+  customer_email    <- looks personal, suggest: email
+  shipping_phone    <- looks personal, suggest: phone
+  ip    <- looks personal, suggest: null
+  notes
+  total
+products (2 rows)
+  id
+  title
+  payload
 ```
 
 `--init` prints the same suggestions as a YAML config to start from. Note that it missed `users.bio`: free-text columns need a human decision.
 
-Anonymising with `test/fixtures/shop.yml`:
+Anonymising with `test/fixtures/shop.yml` (this run used the secret `readme-demo-secret`):
 
 ```console
+$ export ANON_TEST_SECRET=readme-demo-secret
 $ mysql-dump-anonymizer -c test/fixtures/shop.yml -o anon.sql test/fixtures/shop.sql
 anonymised test/fixtures/shop.sql (4.4 KB of SQL) -> anon.sql
   users: 6 rows, 31 values replaced
   orders: 3 rows, 8 values replaced
-done in 0.3 s
+done in 0.1 s
 ```
 
 Before (first row, wrapped):
@@ -110,12 +128,12 @@ INSERT INTO `users` VALUES (1,'Ayesha Khan','ayesha.khan@gmail.com','0300-123456
 After:
 
 ```sql
-INSERT INTO `users` VALUES (1,'Waqas Baig','sidra.zaidi.f8f78aedfa@example.com','0334-9599874',
-'23080-6175170-4','$2y$10$anonymisedanonymisedanonymisedanonymisedanonymi',
+INSERT INTO `users` VALUES (1,'Nimra Rasheed','omer.baig.cc346cd0ff@example.com','0302-1697131',
+'16819-8152088-2','$2y$10$anonymisedanonymisedanonymisedanonymisedanonymi',
 'L********************************************************.',1500.00,'2026-01-05 10:00:00'),...
 ```
 
-`id`, `balance` and `created_at` are untouched; every other line of the dump is identical. The same address in `orders.customer_email` (even written as `AYESHA.KHAN@GMAIL.COM`) becomes `sidra.zaidi.f8f78aedfa@example.com` too. Exact fake values depend on your secret.
+`id`, `balance` and `created_at` are untouched; every other line of the dump is identical. The same address in `orders.customer_email` (even written as `AYESHA.KHAN@GMAIL.COM`) becomes `omer.baig.cc346cd0ff@example.com` too. Exact fake values depend on your secret.
 
 ## Configuration
 
@@ -307,6 +325,32 @@ Not supported (left unchanged and reported): `INSERT ... SET` and `INSERT ... SE
 **`no INSERT found for configured table`**: just a notice; the table is empty or not in this dump. `--strict` turns it into exit 3.
 
 **Import fails with "Data too long" or "Incorrect integer value"**: a strategy produced a value that does not fit the column, for example a `pk` phone with a dash in a `BIGINT` column (use `separator: ""`), a fake name longer than a `VARCHAR(10)` (use `mask` or `fixed`), or a numeric `hash` longer than an `INT` (lower `length`).
+
+## FAQ
+
+### Is MySQL Dump Anonymizer free?
+
+Yes. It is open source under the MIT licence, has zero npm dependencies and only needs Node.js 20 or newer.
+
+### Does it work with MariaDB and phpMyAdmin exports?
+
+Yes. It reads dumps from mysqldump (MySQL 5.7/8.x and MariaDB) as well as phpMyAdmin and Adminer SQL exports, with extended or single-row INSERTs, plain or `.gz`. CI runs an integration test against MySQL 8.0, MySQL 8.4 and MariaDB 11.4.
+
+### Will relations between tables still match after anonymising?
+
+Yes, as long as you use the same secret. The same input value always becomes the same fake value, so `users.email` and `orders.customer_email` still match across tables and across runs.
+
+### Can it handle large dumps?
+
+Yes. It streams plain or gzip input in constant memory, also from a pipe (`mysqldump ... | mysql-dump-anonymizer ...`), and a single INSERT line of hundreds of megabytes is fine.
+
+### Is the result fully anonymous and GDPR safe?
+
+No tool can promise that on its own. It pseudonymises the columns you configure; unconfigured columns, free text and JSON pass through unchanged. Read [Limitations](#limitations) and review your config with `--inspect` and `--check --strict`.
+
+### Does it send my data anywhere?
+
+No. The tool makes no network connections, and the output file is written with mode `0600` only after a complete, successful run.
 
 ## Development
 
