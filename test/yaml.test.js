@@ -86,3 +86,12 @@ test('empty documents', () => {
   assert.equal(parseYaml(''), null);
   assert.equal(parseYaml('# only a comment\n'), null);
 });
+
+test('an apostrophe inside a plain scalar does not hide a trailing comment', () => {
+  assert.deepEqual(parseYaml("a: it's here # comment\nb: [O'Brien] # note\nc: 'q # z' # c"), {
+    a: "it's here",
+    b: ["O'Brien"],
+    c: 'q # z',
+  });
+  assert.deepEqual(parseYaml("- O'Neil # comment\n- 'a # b'"), ["O'Neil", 'a # b']);
+});
