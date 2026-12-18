@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- YAML config: an apostrophe inside an unquoted value (`it's`, `O'Brien`) no longer stops a trailing `# comment` from being stripped, so the comment is not read as part of the value.
+
 ## [1.0.1] - 2026-12-16
 
 ### Changed

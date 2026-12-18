@@ -18,7 +18,9 @@ function stripComment(text) {
     if (quote) {
       if (c === '\\' && quote === '"') i++;
       else if (c === quote) quote = null;
-    } else if (c === '"' || c === "'") {
+    } else if ((c === '"' || c === "'") && /(^|[\s:,[{-])$/.test(text.slice(0, i).trimEnd().slice(-1))) {
+      // A quote only opens a string at the start of a scalar; an apostrophe
+      // inside plain text (O'Brien, it's) is an ordinary character.
       quote = c;
     } else if (c === '#' && (i === 0 || /\s/.test(text[i - 1]))) {
       return text.slice(0, i);
