@@ -79,12 +79,16 @@ function maskText(text, { keepStart = 1, keepEnd = 1, char = '*' }) {
   return chars.slice(0, keepStart).join('') + char.repeat(chars.length - keepStart - keepEnd) + (keepEnd ? chars.slice(-keepEnd).join('') : '');
 }
 
-/** "+92 300-1234567", "0092300...", "0300..." -> "3001234567" (national number). */
+/**
+ * "+92 300-1234567", "0092300...", "0300..." -> "3001234567" (national number).
+ * People also write the country code and the leading 0 together
+ * ("+92 0300 1234567", "+92 (0)300 1234567"); that is the same number.
+ */
 function pkNational(digits) {
-  if (digits.startsWith('0092')) return digits.slice(4);
-  if (digits.startsWith('92') && digits.length === 12) return digits.slice(2);
-  if (digits.startsWith('0')) return digits.slice(1);
-  return digits;
+  let d = digits;
+  if (d.startsWith('0092')) d = d.slice(4);
+  else if (d.startsWith('92') && (d.length === 12 || (d.length === 13 && d[2] === '0'))) d = d.slice(2);
+  return d.startsWith('0') ? d.slice(1) : d;
 }
 
 /**
