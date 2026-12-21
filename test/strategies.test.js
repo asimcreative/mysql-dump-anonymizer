@@ -95,6 +95,10 @@ test('phone: preserve keeps the shape, pk formats normalise the number', () => {
   // the same number written three ways gives the same fake
   assert.equal(text(t({ strategy: 'phone', format: 'pk' }, "'+923001234567'")), pk);
   assert.equal(text(t({ strategy: 'phone', format: 'pk' }, "'0092 300 1234567'")), pk);
+  // ... also when the country code and the leading 0 are written together
+  for (const same of ["'+92 0300 1234567'", "'+92 (0)300-1234567'", "'0092 0300 1234567'"]) {
+    assert.equal(text(t({ strategy: 'phone', format: 'pk' }, same)), pk, same);
+  }
   assert.match(text(t({ strategy: 'phone', format: 'pk-intl' }, "'03001234567'")), /^\+923[0-4]\d{8}$/);
   assert.match(t({ strategy: 'phone', format: 'pk', separator: '' }, '3001234567'), /^03[0-4]\d{8}$/);
   assert.match(t('phone', '923001234567'), /^\d{12}$/, 'numeric column stays numeric');

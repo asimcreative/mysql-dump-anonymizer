@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Fixed
 
 - YAML config: an apostrophe inside an unquoted value (`it's`, `O'Brien`) no longer stops a trailing `# comment` from being stripped, so the comment is not read as part of the value.
+- `phone` with a `pk` format: a number written with both the country code and the leading 0 (`+92 0300 1234567`, `0092 0300 1234567`) now gets the same fake as `0300-1234567`, instead of a different one.
 
 ## [1.0.1] - 2026-12-16
 
