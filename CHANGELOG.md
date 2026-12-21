@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - YAML config: an apostrophe inside an unquoted value (`it's`, `O'Brien`) no longer stops a trailing `# comment` from being stripped, so the comment is not read as part of the value.
 - `phone` with a `pk` format: a number written with both the country code and the leading 0 (`+92 0300 1234567`, `0092 0300 1234567`) now gets the same fake as `0300-1234567`, instead of a different one.
+- A configured column whose value is a function call or a bit literal (`b'101'`) was left unchanged without a word. It now gives a warning and exit code 3, like the other cases where data may not be anonymised. `null` and `fixed` do replace such values.
 
 ## [1.0.1] - 2026-12-16
 

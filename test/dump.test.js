@@ -238,3 +238,22 @@ test('huge single values and raw binary survive any chunking', () => {
     assert.equal(sha(processInChunks(DumpProcessor, input, cfg, keyring, size).output), sha(whole), `chunk ${size}`);
   }
 });
+
+test('a configured value that cannot be faked is left as is with an unsafe warning', () => {
+  const sql = "INSERT INTO `t` (`id`, `phone`, `pin`) VALUES (1,CONCAT('0300','1234567'),b'101'),(2,CONCAT('0301','7654321'),b'111');\n";
+  const cfg = (phone, pin) => config({ tables: { t: { columns: { phone, pin } } } });
+
+  const kept = run(sql, cfg('phone', 'hash'));
+  assert.equal(kept.output.toString('latin1'), sql);
+  assert.deepEqual(
+    kept.summary.warnings.map((w) => [w.unsafe, /column "(\w+)"/.exec(w.message)[1]]),
+    [[true, 'phone'], [true, 'pin']],
+    'one warning per column',
+  );
+
+  const replaced = run(sql, cfg('null', { strategy: 'fixed', value: 'x' }));
+  assert.equal(replaced.output.toString('latin1'), "INSERT INTO `t` (`id`, `phone`, `pin`) VALUES (1,NULL,'x'),(2,NULL,'x');\n");
+  assert.equal(replaced.summary.warnings.length, 0);
+
+  assert.equal(run(sql, cfg('keep', 'keep')).summary.warnings.length, 0, 'keep is a decision, not a problem');
+});

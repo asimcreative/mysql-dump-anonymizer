@@ -262,7 +262,16 @@ class InsertMachine {
     const raw = this.val;
     const trailing = /\s*$/.exec(raw)[0];
     const core = raw.slice(0, raw.length - trailing.length);
-    const replacement = this.targets[this.colIndex](parseValue(core));
+    const value = parseValue(core);
+    const replacement = this.targets[this.colIndex](value);
+    if (replacement === null && (value.kind === 'expr' || value.kind === 'bit')) {
+      const column = this.cols[this.colIndex];
+      this.p.warn(
+        `literal:${this.name}:${column}`,
+        `table ${this.name}: column "${column}" holds a value that is not a plain string or number (such as a function call or a bit literal); it was left unchanged, use the null or fixed strategy`,
+        true,
+      );
+    }
     if (replacement !== null && replacement !== core) {
       this.p.count(this.name, 'changed');
       out.push(replacement + trailing);

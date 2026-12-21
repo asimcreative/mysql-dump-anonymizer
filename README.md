@@ -277,7 +277,7 @@ docker run --rm -e ANON_SECRET -v "$PWD:/w" -w /w node:22-alpine \
 | `0` | Done, no warnings that affect anonymisation. |
 | `1` | Runtime error: unreadable input, invalid gzip, truncated dump (input ended inside an INSERT). No output file is left behind. |
 | `2` | Usage or config error: unknown option, invalid config, unknown strategy, missing secret for `hash`, output exists. |
-| `3` | Output written, **but some configured data may not be anonymised**: a configured column does not exist, a table's columns could not be identified, a row had an unexpected number of values, or an unsupported INSERT form. With `--strict`, also any other warning. |
+| `3` | Output written, **but some configured data may not be anonymised**: a configured column does not exist, a table's columns could not be identified, a row had an unexpected number of values, a value is a function call or bit literal that cannot be faked, or an unsupported INSERT form. With `--strict`, also any other warning. |
 
 Treat `3` as a failure in automation: the reason is on stderr.
 
@@ -317,6 +317,8 @@ Not supported (left unchanged and reported): `INSERT ... SET` and `INSERT ... SE
 **`no CREATE TABLE before its INSERTs ... columns are unknown`** (exit 3): the dump was made with `--no-create-info` or split into data-only files. Add `columnOrder: [...]` for that table, or dump with `--complete-insert`.
 
 **`a row has N values but M columns are known`** (exit 3): the dump's `CREATE TABLE` does not match its data (hand-edited dump, or the table was altered between structure and data dumps). Dump with `--complete-insert`.
+
+**`column "x" holds a value that is not a plain string or number`** (exit 3): the dump has a function call or a bit literal (`b'101'`) there, for example `ST_GeomFromText(...)`. There is no sensible fake for it, so it was left unchanged. Use `null` or `fixed` for that column.
 
 **`input ended inside an INSERT`** (exit 1): the dump is truncated (disk full, killed `mysqldump`). A complete mysqldump ends with `-- Dump completed on ...`.
 
