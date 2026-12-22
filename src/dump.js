@@ -65,6 +65,7 @@ class InsertMachine {
 
     this.skipQuote = null;
     this.skipEsc = false;
+    this.tail = false; // skipping the text after the VALUES list
   }
 
   startSkip(reason) {
@@ -149,6 +150,7 @@ class InsertMachine {
             this.ended = true;
           } else {
             // ON DUPLICATE KEY UPDATE ...: copy the rest of the statement.
+            this.tail = true;
             this.startSkip(null);
           }
           break;
@@ -302,8 +304,12 @@ class InsertMachine {
       else if (this.skipQuote) {
         if (ch === '\\' && this.skipQuote !== '`') this.skipEsc = true;
         else if (ch === this.skipQuote) this.skipQuote = null;
-      } else if (ch === "'" || ch === '"' || ch === '`') this.skipQuote = ch;
-      else if (ch === ';') {
+      } else if (ch === "'" || ch === '"' || ch === '`') {
+        this.skipQuote = ch;
+        if (this.tail && ch !== '`') {
+          this.p.warn(`tail:${this.name}`, `table ${this.name}: the text after the VALUES list (ON DUPLICATE KEY UPDATE) has a string literal; it is copied unchanged, so check it for personal data`, true);
+        }
+      } else if (ch === ';') {
         out.push(s.slice(start, i + 1));
         this.ended = true;
         return i + 1;
