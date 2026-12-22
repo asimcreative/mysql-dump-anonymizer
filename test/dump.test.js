@@ -176,6 +176,15 @@ test('REPLACE, INSERT IGNORE, ON DUPLICATE KEY UPDATE and qualified names', () =
   assert.ok(text.startsWith(create), 'single-line CREATE TABLE read and kept');
 });
 
+test('a string literal in an ON DUPLICATE KEY UPDATE tail gives an unsafe warning', () => {
+  const create = 'CREATE TABLE `t` (`id` int, `email` varchar(9));\n';
+  const cfg = config({ tables: { t: { columns: { email: 'email' } } } });
+  const literal = run(create + "INSERT INTO `t` VALUES (1,'a@b.c') ON DUPLICATE KEY UPDATE `email`='real@person.pk';\n", cfg);
+  assert.ok(literal.summary.warnings.some((w) => w.unsafe && /ON DUPLICATE KEY UPDATE/.test(w.message)));
+  const plain = run(create + "INSERT INTO `t` VALUES (1,'a@b.c') ON DUPLICATE KEY UPDATE `email`=VALUES(`email`);\n", cfg);
+  assert.equal(plain.summary.warnings.length, 0);
+});
+
 test('database-qualified patterns follow USE statements', () => {
   const sql =
     'CREATE DATABASE `shop`;\nUSE `shop`;\nCREATE TABLE `users` (\n  `id` int,\n  `email` varchar(9)\n);\n' +
