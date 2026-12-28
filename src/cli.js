@@ -118,11 +118,16 @@ function formatNumber(n) {
   return n.toLocaleString('en-US');
 }
 
-function formatBytes(n) {
+export function formatBytes(n) {
   const u = ['B', 'KB', 'MB', 'GB', 'TB'];
   let v = n;
   let i = 0;
   while (v >= 1024 && i < u.length - 1) {
+    v /= 1024;
+    i++;
+  }
+  // 1023.96 KB would print as 1024.0 KB: move up to the next unit instead.
+  if (i > 0 && i < u.length - 1 && Number(v.toFixed(1)) >= 1024) {
     v /= 1024;
     i++;
   }

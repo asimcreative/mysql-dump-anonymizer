@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- The summary showed a dump just under the next unit, such as 1,048,575 bytes, as `1024.0 KB`. It now shows `1.0 MB`.
+
 ## [Unreleased]
 
 ### Fixed
