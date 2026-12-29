@@ -2,16 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## Unreleased
-
-### Fixed
-
-- The summary showed a dump just under the next unit, such as 1,048,575 bytes, as `1024.0 KB`. It now shows `1.0 MB`.
-
 ## [Unreleased]
 
 ### Fixed
 
+- A missing or unreadable secret no longer ends with "Try --help.", since the help text cannot fix it. Wrong options still point to `--help`.
+- The summary showed a dump just under the next unit, such as 1,048,575 bytes, as `1024.0 KB`. It now shows `1.0 MB`.
 - A string literal in an `ON DUPLICATE KEY UPDATE` tail (`... UPDATE name='Real Name'`) is copied unchanged, as before, but it now gives a warning and exit code 3, like the other cases where data may not be anonymised. `VALUES(col)` references do not warn.
 
 ## [1.0.2] - 2026-12-21
