@@ -58,7 +58,13 @@ const OPTIONS = {
   version: { type: 'boolean', short: 'v' },
 };
 
-class UsageError extends Error {}
+// A wrong command line. `hint: false` marks errors that --help cannot fix, such as a missing secret.
+class UsageError extends Error {
+  constructor(message, { hint = true } = {}) {
+    super(message);
+    this.hint = hint;
+  }
+}
 
 export function parseCli(argv) {
   let parsed;
@@ -103,10 +109,10 @@ function readSecret(opts, config, env) {
     try {
       text = fs.readFileSync(opts.secretFile, 'utf8');
     } catch (err) {
-      throw new UsageError(`cannot read secret file ${opts.secretFile}: ${err.code || err.message}`);
+      throw new UsageError(`cannot read secret file ${opts.secretFile}: ${err.code || err.message}`, { hint: false });
     }
     const secret = text.split(/\r?\n/)[0].trim();
-    if (!secret) throw new UsageError(`secret file ${opts.secretFile} is empty`);
+    if (!secret) throw new UsageError(`secret file ${opts.secretFile} is empty`, { hint: false });
     return { secret, source: `file ${opts.secretFile}` };
   }
   const name = opts.secretEnv || config.secretEnv;
@@ -169,7 +175,7 @@ export async function main(argv, io = { stdout: process.stdout, stderr: process.
     const { secret, source } = readSecret(opts, config, io.env || process.env);
     const specs = config.tables.flatMap((t) => [...t.columns.values()].map((c) => c.spec));
     if (!secret && specs.some(needsSecret)) {
-      throw new UsageError(`the hash strategy needs a secret: set ${source} (or use --secret-file)`);
+      throw new UsageError(`the hash strategy needs a secret: set ${source} (or use --secret-file)`, { hint: false });
     }
     if (secret && secret.length < 16) notes.push(`the secret in ${source} is short; use at least 16 random characters`);
     if (!secret && specs.some((s) => !['keep', 'null', 'fixed', 'mask'].includes(s.strategy))) {
@@ -179,7 +185,7 @@ export async function main(argv, io = { stdout: process.stdout, stderr: process.
   } catch (e) {
     if (e instanceof UsageError || e instanceof ConfigError) {
       err(e.message);
-      if (e instanceof UsageError) io.stderr.write('Try --help.\n');
+      if (e instanceof UsageError && e.hint) io.stderr.write('Try --help.\n');
       return EXIT.USAGE;
     }
     throw e;

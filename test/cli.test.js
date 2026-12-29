@@ -89,6 +89,13 @@ test('the hash strategy refuses to run without a secret', () => {
   const r = run(['-c', CFG, SHOP], { env: { ANON_TEST_SECRET: undefined } });
   assert.equal(r.status, 2);
   assert.match(r.stderr.toString(), /hash strategy needs a secret: set \$ANON_TEST_SECRET/);
+  assert.doesNotMatch(r.stderr.toString(), /Try --help/);
+});
+
+test('a wrong option still points to --help', () => {
+  const r = run(['--no-such-option']);
+  assert.equal(r.status, 2);
+  assert.match(r.stderr.toString(), /Try --help/);
 });
 
 test('--secret-file and --secret-env', () => {
