@@ -3,10 +3,10 @@
 MySQL Dump Anonymizer is a free, open-source command-line tool for developers and DevOps teams that replaces personal data (names, emails, phone numbers, Pakistani CNICs, passwords) in a MySQL or MariaDB dump with consistent fake values and leaves every other byte exactly as it was. Built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
 
 ```bash
-git clone https://github.com/asimcreative/mysql-dump-anonymizer.git && cd mysql-dump-anonymizer && npm install -g .
+npm install -g @asimcreative/mysql-dump-anonymizer
 ```
 
-[![CI](https://github.com/asimcreative/mysql-dump-anonymizer/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/mysql-dump-anonymizer/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ![Node 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white) ![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen) ![MySQL | MariaDB](https://img.shields.io/badge/MySQL%20%7C%20MariaDB-mysqldump-00758F?logo=mysql&logoColor=white)
+[![CI](https://github.com/asimcreative/mysql-dump-anonymizer/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/mysql-dump-anonymizer/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/@asimcreative/mysql-dump-anonymizer.svg)](https://www.npmjs.com/package/@asimcreative/mysql-dump-anonymizer) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ![Node 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white) ![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen) ![MySQL | MariaDB](https://img.shields.io/badge/MySQL%20%7C%20MariaDB-mysqldump-00758F?logo=mysql&logoColor=white)
 
 ## Features
 
@@ -46,6 +46,22 @@ Read [Limitations](#limitations) before you hand a dump to anyone: this is pseud
 - [License](#license)
 
 ## Install
+
+Install the `mysql-dump-anonymizer` command globally:
+
+```bash
+npm install -g @asimcreative/mysql-dump-anonymizer
+mysql-dump-anonymizer --help
+```
+
+Or run it once without installing:
+
+```bash
+npx @asimcreative/mysql-dump-anonymizer --init dump.sql > anonymize.yml
+ANON_SECRET="a-long-random-secret" npx @asimcreative/mysql-dump-anonymizer -c anonymize.yml -o anon.sql dump.sql
+```
+
+From a clone:
 
 ```bash
 git clone https://github.com/asimcreative/mysql-dump-anonymizer.git
