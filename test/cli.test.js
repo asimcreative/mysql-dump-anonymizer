@@ -29,7 +29,7 @@ const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 
 test('--help and --version', () => {
   assert.match(run(['--help']).stdout.toString(), /Usage:/);
-  assert.equal(run(['--version']).stdout.toString().trim(), '1.0.2');
+  assert.equal(run(['--version']).stdout.toString().trim(), '1.0.3');
 });
 
 test('writes the anonymised dump to stdout and a summary to stderr', () => {

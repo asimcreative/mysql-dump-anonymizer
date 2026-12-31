@@ -2,7 +2,9 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.3] - 2026-12-31
+
+Published to npm as `@asimcreative/mysql-dump-anonymizer`.
 
 ### Fixed
 
@@ -11,8 +13,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - A string literal in an `ON DUPLICATE KEY UPDATE` tail (`... UPDATE name='Real Name'`) is copied unchanged, as before, but it now gives a warning and exit code 3, like the other cases where data may not be anonymised. `VALUES(col)` references do not warn.
 
 ## [1.0.2] - 2026-12-21
-
-Published to npm as `@asimcreative/mysql-dump-anonymizer`.
 
 ### Fixed
 
