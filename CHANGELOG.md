@@ -12,6 +12,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [1.0.2] - 2026-12-21
 
+Published to npm as `@asimcreative/mysql-dump-anonymizer`.
+
 ### Fixed
 
 - YAML config: an apostrophe inside an unquoted value (`it's`, `O'Brien`) no longer stops a trailing `# comment` from being stripped, so the comment is not read as part of the value.
